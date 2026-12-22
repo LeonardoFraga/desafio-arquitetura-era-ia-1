@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="760" viewBox="0 0 860 760" role="img" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+<title>v1-coupled: abstração por instabilidade</title>
+<rect width="860" height="760" fill="#ffffff"/>
+<text x="80.0" y="32.0" font-size="20" fill="#191919" font-weight="600">Acoplamento: v1-coupled</text>
+<polygon points="80.0,690.0 370.0,690.0 80.0,400.0" fill="#dc3c3d" fill-opacity="0.1"/>
+<circle cx="86" cy="51" r="6" fill="#257de0"/>
+<text x="98.0" y="55.0" font-size="12" fill="#666666">Fora da zona de dor</text>
+<circle cx="246" cy="51" r="6" fill="#dc3c3d"/>
+<text x="258.0" y="55.0" font-size="12" fill="#666666">Na zona de dor (A &lt; 0,5, I &lt; 0,5 e D ≥ 0,5)</text>
+<line x1="80.0" y1="690.0" x2="80.0" y2="110.0" stroke="#c2c2c2"/>
+<line x1="80.0" y1="690.0" x2="660.0" y2="690.0" stroke="#c2c2c2"/>
+<text x="80.0" y="710.0" font-size="12" fill="#666666" text-anchor="middle">0</text>
+<text x="70.0" y="694.0" font-size="12" fill="#666666" text-anchor="end">0</text>
+<line x1="225.0" y1="690.0" x2="225.0" y2="110.0" stroke="#e7e7e7"/>
+<line x1="80.0" y1="545.0" x2="660.0" y2="545.0" stroke="#e7e7e7"/>
+<text x="225.0" y="710.0" font-size="12" fill="#666666" text-anchor="middle">0,25</text>
+<text x="70.0" y="549.0" font-size="12" fill="#666666" text-anchor="end">0,25</text>
+<line x1="370.0" y1="690.0" x2="370.0" y2="110.0" stroke="#e7e7e7"/>
+<line x1="80.0" y1="400.0" x2="660.0" y2="400.0" stroke="#e7e7e7"/>
+<text x="370.0" y="710.0" font-size="12" fill="#666666" text-anchor="middle">0,5</text>
+<text x="70.0" y="404.0" font-size="12" fill="#666666" text-anchor="end">0,5</text>
+<line x1="515.0" y1="690.0" x2="515.0" y2="110.0" stroke="#e7e7e7"/>
+<line x1="80.0" y1="255.0" x2="660.0" y2="255.0" stroke="#e7e7e7"/>
+<text x="515.0" y="710.0" font-size="12" fill="#666666" text-anchor="middle">0,75</text>
+<text x="70.0" y="259.0" font-size="12" fill="#666666" text-anchor="end">0,75</text>
+<line x1="660.0" y1="690.0" x2="660.0" y2="110.0" stroke="#e7e7e7"/>
+<line x1="80.0" y1="110.0" x2="660.0" y2="110.0" stroke="#e7e7e7"/>
+<text x="660.0" y="710.0" font-size="12" fill="#666666" text-anchor="middle">1</text>
+<text x="70.0" y="114.0" font-size="12" fill="#666666" text-anchor="end">1</text>
+<line x1="80.0" y1="110.0" x2="660.0" y2="690.0" stroke="#666666" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="320.0" y="334.0" font-size="12" fill="#666666" transform="rotate(45 320.0 334.0)">Main Sequence (A + I = 1)</text>
+<text x="92.0" y="545.0" font-size="13" fill="#191919" font-weight="600">Zona de dor</text>
+<text x="370.0" y="736.0" font-size="13" fill="#666666" text-anchor="middle">Instabilidade (I)</text>
+<text x="28.0" y="400.0" font-size="13" fill="#666666" text-anchor="middle" transform="rotate(-90 28 400.0)">Abstração (A)</text>
+<line x1="660.0" y1="663.0" x2="660.0" y2="690.0" stroke="#c2c2c2"/>
+<text x="666.0" y="675.0" font-size="12" fill="#191919">main</text>
+<line x1="544.0" y1="663.0" x2="544.0" y2="690.0" stroke="#c2c2c2"/>
+<text x="550.0" y="675.0" font-size="12" fill="#191919">report</text>
+<line x1="515.0" y1="633.0" x2="515.0" y2="690.0" stroke="#c2c2c2"/>
+<text x="509.0" y="645.0" font-size="12" fill="#191919" text-anchor="end">classification</text>
+<text x="509.0" y="660.0" font-size="12" fill="#191919" text-anchor="end">extraction</text>
+<text x="509.0" y="675.0" font-size="12" fill="#191919" text-anchor="end">suggestion</text>
+<line x1="370.0" y1="663.0" x2="370.0" y2="690.0" stroke="#c2c2c2"/>
+<text x="364.0" y="675.0" font-size="12" fill="#191919" text-anchor="end">tickets</text>
+<line x1="196.0" y1="663.0" x2="196.0" y2="690.0" stroke="#c2c2c2"/>
+<text x="202.0" y="675.0" font-size="12" fill="#191919">llm</text>
+<line x1="80.0" y1="648.0" x2="80.0" y2="690.0" stroke="#c2c2c2"/>
+<text x="86.0" y="660.0" font-size="12" fill="#191919">config</text>
+<text x="86.0" y="675.0" font-size="12" fill="#191919">schemas</text>
+<circle cx="515.0" cy="690.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2" paint-order="stroke"><title>classification, extraction, suggestion: I 0.75, A 0.00, D 0.25</title></circle>
+<circle cx="80.0" cy="690.0" r="6" fill="#dc3c3d" stroke="#ffffff" stroke-width="2" paint-order="stroke"><title>config, schemas: I 0.00, A 0.00, D 1.00</title></circle>
+<circle cx="196.0" cy="690.0" r="6" fill="#dc3c3d" stroke="#ffffff" stroke-width="2" paint-order="stroke"><title>llm: I 0.20, A 0.00, D 0.80</title></circle>
+<circle cx="660.0" cy="690.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2" paint-order="stroke"><title>main: I 1.00, A 0.00, D 0.00</title></circle>
+<circle cx="544.0" cy="690.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2" paint-order="stroke"><title>report: I 0.80, A 0.00, D 0.20</title></circle>
+<circle cx="370.0" cy="690.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2" paint-order="stroke"><title>tickets: I 0.50, A 0.00, D 0.50</title></circle>
+</svg>
