@@ -6,9 +6,11 @@ from . import classification, extraction, report, suggestion
 from .gateway import Gateway
 from .schemas import (Classification, OrderData, PeriodInput, ReplySuggestion, TicketInput,
                       TopicsReport)
+from .tickets import TicketFile
 
 app = FastAPI(title="Helpdesk")
 model = Gateway(os.environ["GATEWAY_URL"], os.environ["GATEWAY_API_KEY"])
+tickets = TicketFile(os.environ["TICKETS_FILE"])
 
 
 @app.get("/health")
@@ -33,4 +35,4 @@ def extract_order_data(ticket: TicketInput) -> OrderData:
 
 @app.post("/reports/topics")
 def topics_report(period: PeriodInput) -> TopicsReport:
-    return report.topics(period)
+    return report.topics(period, tickets, model)

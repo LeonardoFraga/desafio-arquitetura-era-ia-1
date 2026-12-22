@@ -8,6 +8,11 @@ class TicketInput(BaseModel):
     text: str = Field(min_length=1)
 
 
+class Ticket(BaseModel):
+    id: str
+    text: str
+
+
 class Classification(BaseModel):
     ticket_id: str
     category: str
