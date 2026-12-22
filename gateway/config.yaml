@@ -25,3 +25,6 @@ model_list:
 
 router_settings:
   num_retries: 2
+  timeout: 20
+  retry_policy:
+    TimeoutErrorRetries: 0
