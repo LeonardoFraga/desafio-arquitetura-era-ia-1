@@ -1,0 +1,147 @@
+{
+  "path": "/tickets/reply-suggestion",
+  "cases": [
+    {
+      "name": "entrega, em texto com quebra de linha",
+      "request": {
+        "ticket_id": "TK-00009",
+        "text": "Olá\nO rastreio diz que o pedido foi extraviado no centro de distribuição. Se não resolverem hoje vou cancelar a compra. Aguardo retorno. Moro em Campinas, caso ajude."
+      },
+      "status": 200,
+      "response": {
+        "ticket_id": "TK-00009",
+        "suggestion": "Olá! Sinto muito pelo transtorno com a entrega do seu pedido.\n\nCaso o pedido seja considerado extraviado, fazemos o reenvio sem nenhum custo adicional.\n\nSe preferir, também é possível solicitar o cancelamento com reembolso integral.\n\nJá abri uma solicitação de verificação junto à transportadora responsável pelo envio.\n\nO prazo de retorno da transportadora costuma ser de até dois dias úteis.\n\nAssim que tivermos a posição atualizada, você recebe um aviso por e-mail.\n\nReforçando o ponto 1: caso o pedido seja considerado extraviado, fazemos o reenvio sem nenhum custo adicional.\n\nReforçando o ponto 2: se preferir, também é possível solicitar o cancelamento com reembolso integral.\n\nReforçando o ponto 3: já abri uma solicitação de verificação junto à transportadora responsável pelo envio.\n\nReforçando o ponto 4: o prazo de retorno da transportadora costuma ser de até dois dias úteis.\n\nReforçando o ponto 5: assim que tivermos a posição atualizada, você recebe um aviso por e-mail.\n\nReforçando o ponto 1: caso o pedido seja considerado extraviado, fazemos o reenvio sem nenhum custo adicional.\n\nReforçando o ponto 2: se preferir, também é possível solicitar o cancelamento com reembolso integral.\n\nReforçando o ponto 3: já abri uma solicitação de verificação junto à transportadora responsável pelo envio.\n\nReforçando o ponto 4: o prazo de retorno da transportadora costuma ser de até dois dias úteis.\n\nReforçando o ponto 5: assim que tivermos a posição atualizada, você recebe um aviso por e-mail.\n\nReforçando o ponto 1: caso o pedido seja considerado extraviado, fazemos o reenvio sem nenhum custo adicional.\n\nReforçando o ponto 2: se preferir, também é possível solicitar o cancelamento com reembolso integral.\n\nReforçando o ponto 3: já abri uma solicitação de verificação junto à transportadora responsável pelo envio.\n\nReforçando o ponto 4: o prazo de retorno da transportadora costuma ser de até dois dias úteis.\n\nReforçando o ponto 5: assim que tivermos a posição atualizada, você recebe um aviso por e-mail.\n\nReforçando o ponto 1: caso o pedido seja considerado extraviado, fazemos o reenvio sem nenhum custo adicional.\n\nReforçando o ponto 2: se preferir, também é possível solicitar o cancelamento com reembolso integral.\n\nReforçando o ponto 3: já abri uma solicitação de verificação junto à transportadora responsável pelo envio.\n\nFico à disposição para qualquer outra dúvida. Um abraço, equipe de atendimento."
+      }
+    },
+    {
+      "name": "pagamento",
+      "request": {
+        "ticket_id": "TK-00024",
+        "text": "Estou esperando o estorno do pedido nº 432270 no cartão há semanas. Gostaria de saber como funciona o processo. Fico no aguardo de uma solução. Já tentei resolver pelo chat, sem sucesso."
+      },
+      "status": 200,
+      "response": {
+        "ticket_id": "TK-00024",
+        "suggestion": "Olá! Entendo a sua preocupação com o pagamento e vou te ajudar a resolver.\n\nPagamentos via pix podem levar alguns minutos para serem reconhecidos pelo sistema.\n\nSe o valor não for regularizado no prazo, basta responder este atendimento.\n\nGuarde o comprovante, ele pode ser solicitado durante a análise.\n\nVerifiquei o registro da transação e encaminhei o caso para a equipe financeira.\n\nCobranças em duplicidade são estornadas automaticamente em até duas faturas.\n\nReforçando o ponto 1: pagamentos via pix podem levar alguns minutos para serem reconhecidos pelo sistema.\n\nReforçando o ponto 2: se o valor não for regularizado no prazo, basta responder este atendimento.\n\nReforçando o ponto 3: guarde o comprovante, ele pode ser solicitado durante a análise.\n\nReforçando o ponto 4: verifiquei o registro da transação e encaminhei o caso para a equipe financeira.\n\nReforçando o ponto 5: cobranças em duplicidade são estornadas automaticamente em até duas faturas.\n\nReforçando o ponto 1: pagamentos via pix podem levar alguns minutos para serem reconhecidos pelo sistema.\n\nReforçando o ponto 2: se o valor não for regularizado no prazo, basta responder este atendimento.\n\nReforçando o ponto 3: guarde o comprovante, ele pode ser solicitado durante a análise.\n\nReforçando o ponto 4: verifiquei o registro da transação e encaminhei o caso para a equipe financeira.\n\nReforçando o ponto 5: cobranças em duplicidade são estornadas automaticamente em até duas faturas.\n\nReforçando o ponto 1: pagamentos via pix podem levar alguns minutos para serem reconhecidos pelo sistema.\n\nReforçando o ponto 2: se o valor não for regularizado no prazo, basta responder este atendimento.\n\nReforçando o ponto 3: guarde o comprovante, ele pode ser solicitado durante a análise.\n\nReforçando o ponto 4: verifiquei o registro da transação e encaminhei o caso para a equipe financeira.\n\nReforçando o ponto 5: cobranças em duplicidade são estornadas automaticamente em até duas faturas.\n\nReforçando o ponto 1: pagamentos via pix podem levar alguns minutos para serem reconhecidos pelo sistema.\n\nReforçando o ponto 2: se o valor não for regularizado no prazo, basta responder este atendimento.\n\nReforçando o ponto 3: guarde o comprovante, ele pode ser solicitado durante a análise.\n\nReforçando o ponto 4: verifiquei o registro da transação e encaminhei o caso para a equipe financeira.\n\nFico à disposição para qualquer outra dúvida. Um abraço, equipe de atendimento."
+      }
+    },
+    {
+      "name": "campos com um caractere",
+      "request": {
+        "ticket_id": "T",
+        "text": "x"
+      },
+      "status": 200,
+      "response": {
+        "ticket_id": "T",
+        "suggestion": "Olá! Obrigado por entrar em contato com a nossa loja.\n\nAgradecemos a paciência e a confiança na nossa loja.\n\nRegistrei a sua solicitação e ela já está com a equipe responsável.\n\nVocê recebe um retorno por e-mail em até dois dias úteis.\n\nSe precisar complementar alguma informação, basta responder este atendimento.\n\nNossa central também atende pelo chat, de segunda a sábado.\n\nReforçando o ponto 1: agradecemos a paciência e a confiança na nossa loja.\n\nReforçando o ponto 2: registrei a sua solicitação e ela já está com a equipe responsável.\n\nReforçando o ponto 3: você recebe um retorno por e-mail em até dois dias úteis.\n\nReforçando o ponto 4: se precisar complementar alguma informação, basta responder este atendimento.\n\nReforçando o ponto 5: nossa central também atende pelo chat, de segunda a sábado.\n\nReforçando o ponto 1: agradecemos a paciência e a confiança na nossa loja.\n\nReforçando o ponto 2: registrei a sua solicitação e ela já está com a equipe responsável.\n\nReforçando o ponto 3: você recebe um retorno por e-mail em até dois dias úteis.\n\nReforçando o ponto 4: se precisar complementar alguma informação, basta responder este atendimento.\n\nReforçando o ponto 5: nossa central também atende pelo chat, de segunda a sábado.\n\nReforçando o ponto 1: agradecemos a paciência e a confiança na nossa loja.\n\nReforçando o ponto 2: registrei a sua solicitação e ela já está com a equipe responsável.\n\nReforçando o ponto 3: você recebe um retorno por e-mail em até dois dias úteis.\n\nReforçando o ponto 4: se precisar complementar alguma informação, basta responder este atendimento.\n\nReforçando o ponto 5: nossa central também atende pelo chat, de segunda a sábado.\n\nReforçando o ponto 1: agradecemos a paciência e a confiança na nossa loja.\n\nReforçando o ponto 2: registrei a sua solicitação e ela já está com a equipe responsável.\n\nReforçando o ponto 3: você recebe um retorno por e-mail em até dois dias úteis.\n\nReforçando o ponto 4: se precisar complementar alguma informação, basta responder este atendimento.\n\nReforçando o ponto 5: nossa central também atende pelo chat, de segunda a sábado.\n\nReforçando o ponto 1: agradecemos a paciência e a confiança na nossa loja.\n\nReforçando o ponto 2: registrei a sua solicitação e ela já está com a equipe responsável.\n\nReforçando o ponto 3: você recebe um retorno por e-mail em até dois dias úteis.\n\nFico à disposição para qualquer outra dúvida. Um abraço, equipe de atendimento."
+      }
+    },
+    {
+      "name": "campo obrigatório ausente",
+      "request": {
+        "ticket_id": "TK-00042"
+      },
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "text"
+            ],
+            "msg": "<texto>",
+            "input": {
+              "ticket_id": "TK-00042"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "campos vazios",
+      "request": {
+        "ticket_id": "",
+        "text": ""
+      },
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "string_too_short",
+            "loc": [
+              "body",
+              "ticket_id"
+            ],
+            "msg": "<texto>",
+            "input": "",
+            "ctx": {
+              "min_length": 1
+            }
+          },
+          {
+            "type": "string_too_short",
+            "loc": [
+              "body",
+              "text"
+            ],
+            "msg": "<texto>",
+            "input": "",
+            "ctx": {
+              "min_length": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "tipos errados",
+      "request": {
+        "ticket_id": 42,
+        "text": null
+      },
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "string_type",
+            "loc": [
+              "body",
+              "ticket_id"
+            ],
+            "msg": "<texto>",
+            "input": 42
+          },
+          {
+            "type": "string_type",
+            "loc": [
+              "body",
+              "text"
+            ],
+            "msg": "<texto>",
+            "input": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "JSON malformado",
+      "request": "{\"ticket_id\": \"TK-00042\", \"text\": ",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "json_invalid",
+            "loc": [
+              "body",
+              34
+            ],
+            "msg": "<texto>",
+            "input": {}
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,255 @@
+{
+  "path": "/tickets/classification",
+  "cases": [
+    {
+      "name": "entrega com prioridade média",
+      "request": {
+        "ticket_id": "TK-00001",
+        "text": "O código de rastreio do pedido não mostra nenhuma atualização. Aguardo retorno. Obrigado desde já. Sou cliente da loja há bastante tempo. Moro em Campinas, caso ajude."
+      },
+      "status": 200,
+      "response": {
+        "ticket_id": "TK-00001",
+        "category": "delivery",
+        "priority": "medium"
+      }
+    },
+    {
+      "name": "entrega com prioridade alta",
+      "request": {
+        "ticket_id": "TK-00009",
+        "text": "O rastreio diz que o pedido foi extraviado no centro de distribuição. Se não resolverem hoje vou cancelar a compra. Aguardo retorno. Moro em Campinas, caso ajude."
+      },
+      "status": 200,
+      "response": {
+        "ticket_id": "TK-00009",
+        "category": "delivery",
+        "priority": "high"
+      }
+    },
+    {
+      "name": "pagamento com prioridade alta",
+      "request": {
+        "ticket_id": "TK-00023",
+        "text": "Paguei o pedido nº 611174 via pix e o pagamento não foi reconhecido. Vou abrir uma reclamação no Procon. Fico no aguardo de uma solução. Já tentei resolver pelo chat, sem sucesso."
+      },
+      "status": 200,
+      "response": {
+        "ticket_id": "TK-00023",
+        "category": "payment",
+        "priority": "high"
+      }
+    },
+    {
+      "name": "pagamento com prioridade baixa",
+      "request": {
+        "ticket_id": "TK-00024",
+        "text": "Estou esperando o estorno do pedido nº 432270 no cartão há semanas. Gostaria de saber como funciona o processo. Fico no aguardo de uma solução. Já tentei resolver pelo chat, sem sucesso."
+      },
+      "status": 200,
+      "response": {
+        "ticket_id": "TK-00024",
+        "category": "payment",
+        "priority": "low"
+      }
+    },
+    {
+      "name": "troca com prioridade média",
+      "request": {
+        "ticket_id": "TK-00015",
+        "text": "Tenho aqui a nota fiscal 197527. Preciso fazer a troca do pedido 972600 porque o tamanho não serviu. Podem me ajudar, por favor? Aguardo retorno. Fico no aguardo de uma solução."
+      },
+      "status": 200,
+      "response": {
+        "ticket_id": "TK-00015",
+        "category": "exchange_return",
+        "priority": "medium"
+      }
+    },
+    {
+      "name": "defeito com prioridade baixa",
+      "request": {
+        "ticket_id": "TK-00030",
+        "text": "Recebi a cortina blackout e o aparelho não liga, pedido 687783. Gostaria de saber como funciona o processo. Moro em Campinas, caso ajude. Obrigado desde já."
+      },
+      "status": 200,
+      "response": {
+        "ticket_id": "TK-00030",
+        "category": "product_defect",
+        "priority": "low"
+      }
+    },
+    {
+      "name": "outros com prioridade média",
+      "request": {
+        "ticket_id": "TK-00003",
+        "text": "Vocês têm loja física na minha cidade? Referente ao pedido #117367. Moro em Campinas, caso ajude. Prefiro contato por e-mail. Obrigado desde já. Fico no aguardo de uma solução."
+      },
+      "status": 200,
+      "response": {
+        "ticket_id": "TK-00003",
+        "category": "other",
+        "priority": "medium"
+      }
+    },
+    {
+      "name": "texto só com espaços é aceito",
+      "request": {
+        "ticket_id": "TK-00042",
+        "text": "   "
+      },
+      "status": 200,
+      "response": {
+        "ticket_id": "TK-00042",
+        "category": "other",
+        "priority": "medium"
+      }
+    },
+    {
+      "name": "campo desconhecido é ignorado",
+      "request": {
+        "ticket_id": "TK-00009",
+        "text": "O rastreio diz que o pedido foi extraviado no centro de distribuição. Se não resolverem hoje vou cancelar a compra. Aguardo retorno. Moro em Campinas, caso ajude.",
+        "channel": "chat"
+      },
+      "status": 200,
+      "response": {
+        "ticket_id": "TK-00009",
+        "category": "delivery",
+        "priority": "high"
+      }
+    },
+    {
+      "name": "texto com quebra de linha",
+      "request": {
+        "ticket_id": "TK-00042",
+        "text": "Olá\nMeu pedido 481516 da cafeteira elétrica não chegou"
+      },
+      "status": 200,
+      "response": {
+        "ticket_id": "TK-00042",
+        "category": "delivery",
+        "priority": "medium"
+      }
+    },
+    {
+      "name": "campos com um caractere",
+      "request": {
+        "ticket_id": "T",
+        "text": "x"
+      },
+      "status": 200,
+      "response": {
+        "ticket_id": "T",
+        "category": "other",
+        "priority": "medium"
+      }
+    },
+    {
+      "name": "campo obrigatório ausente",
+      "request": {
+        "ticket_id": "TK-00042"
+      },
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "text"
+            ],
+            "msg": "<texto>",
+            "input": {
+              "ticket_id": "TK-00042"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "campos vazios",
+      "request": {
+        "ticket_id": "",
+        "text": ""
+      },
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "string_too_short",
+            "loc": [
+              "body",
+              "ticket_id"
+            ],
+            "msg": "<texto>",
+            "input": "",
+            "ctx": {
+              "min_length": 1
+            }
+          },
+          {
+            "type": "string_too_short",
+            "loc": [
+              "body",
+              "text"
+            ],
+            "msg": "<texto>",
+            "input": "",
+            "ctx": {
+              "min_length": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "tipos errados",
+      "request": {
+        "ticket_id": 42,
+        "text": null
+      },
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "string_type",
+            "loc": [
+              "body",
+              "ticket_id"
+            ],
+            "msg": "<texto>",
+            "input": 42
+          },
+          {
+            "type": "string_type",
+            "loc": [
+              "body",
+              "text"
+            ],
+            "msg": "<texto>",
+            "input": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "JSON malformado",
+      "request": "{\"ticket_id\": \"TK-00042\", \"text\": ",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "json_invalid",
+            "loc": [
+              "body",
+              34
+            ],
+            "msg": "<texto>",
+            "input": {}
+          }
+        ]
+      }
+    }
+  ]
+}

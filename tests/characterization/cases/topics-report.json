@@ -1,0 +1,410 @@
+{
+  "path": "/reports/topics",
+  "cases": [
+    {
+      "name": "um dia com mais de um lote",
+      "request": {
+        "start": "2026-08-04",
+        "end": "2026-08-04"
+      },
+      "status": 200,
+      "response": {
+        "start": "2026-08-04",
+        "end": "2026-08-04",
+        "total_tickets": 174,
+        "topics": [
+          {
+            "topic": "Arrependimento de compra",
+            "count": 20,
+            "examples": [
+              "TK-00445",
+              "TK-00450",
+              "TK-00451"
+            ]
+          },
+          {
+            "topic": "Atraso na entrega",
+            "count": 18,
+            "examples": [
+              "TK-00453",
+              "TK-00459",
+              "TK-00462"
+            ]
+          },
+          {
+            "topic": "Pedido extraviado",
+            "count": 16,
+            "examples": [
+              "TK-00457",
+              "TK-00468",
+              "TK-00477"
+            ]
+          },
+          {
+            "topic": "Problema com boleto",
+            "count": 15,
+            "examples": [
+              "TK-00466",
+              "TK-00469",
+              "TK-00473"
+            ]
+          },
+          {
+            "topic": "Produto não liga",
+            "count": 15,
+            "examples": [
+              "TK-00452",
+              "TK-00471",
+              "TK-00474"
+            ]
+          },
+          {
+            "topic": "Pix não reconhecido",
+            "count": 13,
+            "examples": [
+              "TK-00492",
+              "TK-00493",
+              "TK-00513"
+            ]
+          },
+          {
+            "topic": "Produto danificado",
+            "count": 13,
+            "examples": [
+              "TK-00446",
+              "TK-00475",
+              "TK-00481"
+            ]
+          },
+          {
+            "topic": "Troca por tamanho",
+            "count": 13,
+            "examples": [
+              "TK-00447",
+              "TK-00448",
+              "TK-00449"
+            ]
+          },
+          {
+            "topic": "Estorno pendente",
+            "count": 12,
+            "examples": [
+              "TK-00444",
+              "TK-00472",
+              "TK-00484"
+            ]
+          },
+          {
+            "topic": "Outros assuntos",
+            "count": 11,
+            "examples": [
+              "TK-00455",
+              "TK-00480",
+              "TK-00501"
+            ]
+          },
+          {
+            "topic": "Defeito de fabricação",
+            "count": 9,
+            "examples": [
+              "TK-00454",
+              "TK-00461",
+              "TK-00487"
+            ]
+          },
+          {
+            "topic": "Problema no rastreio",
+            "count": 9,
+            "examples": [
+              "TK-00463",
+              "TK-00494",
+              "TK-00541"
+            ]
+          },
+          {
+            "topic": "Acesso à conta",
+            "count": 6,
+            "examples": [
+              "TK-00470",
+              "TK-00488",
+              "TK-00521"
+            ]
+          },
+          {
+            "topic": "Cobrança duplicada",
+            "count": 3,
+            "examples": [
+              "TK-00456",
+              "TK-00460",
+              "TK-00556"
+            ]
+          },
+          {
+            "topic": "Cupom de desconto",
+            "count": 1,
+            "examples": [
+              "TK-00604"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "dois dias com mais de um lote",
+      "request": {
+        "start": "2026-08-09",
+        "end": "2026-08-10"
+      },
+      "status": 200,
+      "response": {
+        "start": "2026-08-09",
+        "end": "2026-08-10",
+        "total_tickets": 284,
+        "topics": [
+          {
+            "topic": "Pedido extraviado",
+            "count": 33,
+            "examples": [
+              "TK-01300",
+              "TK-01301",
+              "TK-01315"
+            ]
+          },
+          {
+            "topic": "Troca por tamanho",
+            "count": 33,
+            "examples": [
+              "TK-01296",
+              "TK-01297",
+              "TK-01316"
+            ]
+          },
+          {
+            "topic": "Problema no rastreio",
+            "count": 28,
+            "examples": [
+              "TK-01293",
+              "TK-01313",
+              "TK-01337"
+            ]
+          },
+          {
+            "topic": "Atraso na entrega",
+            "count": 26,
+            "examples": [
+              "TK-01294",
+              "TK-01307",
+              "TK-01311"
+            ]
+          },
+          {
+            "topic": "Cobrança duplicada",
+            "count": 22,
+            "examples": [
+              "TK-01306",
+              "TK-01309",
+              "TK-01328"
+            ]
+          },
+          {
+            "topic": "Arrependimento de compra",
+            "count": 21,
+            "examples": [
+              "TK-01291",
+              "TK-01302",
+              "TK-01304"
+            ]
+          },
+          {
+            "topic": "Defeito de fabricação",
+            "count": 19,
+            "examples": [
+              "TK-01303",
+              "TK-01320",
+              "TK-01326"
+            ]
+          },
+          {
+            "topic": "Problema com boleto",
+            "count": 17,
+            "examples": [
+              "TK-01308",
+              "TK-01330",
+              "TK-01332"
+            ]
+          },
+          {
+            "topic": "Produto danificado",
+            "count": 16,
+            "examples": [
+              "TK-01317",
+              "TK-01321",
+              "TK-01347"
+            ]
+          },
+          {
+            "topic": "Outros assuntos",
+            "count": 14,
+            "examples": [
+              "TK-01375",
+              "TK-01384",
+              "TK-01388"
+            ]
+          },
+          {
+            "topic": "Produto não liga",
+            "count": 14,
+            "examples": [
+              "TK-01289",
+              "TK-01350",
+              "TK-01373"
+            ]
+          },
+          {
+            "topic": "Pix não reconhecido",
+            "count": 13,
+            "examples": [
+              "TK-01292",
+              "TK-01299",
+              "TK-01319"
+            ]
+          },
+          {
+            "topic": "Acesso à conta",
+            "count": 12,
+            "examples": [
+              "TK-01290",
+              "TK-01295",
+              "TK-01310"
+            ]
+          },
+          {
+            "topic": "Estorno pendente",
+            "count": 12,
+            "examples": [
+              "TK-01298",
+              "TK-01305",
+              "TK-01359"
+            ]
+          },
+          {
+            "topic": "Cupom de desconto",
+            "count": 4,
+            "examples": [
+              "TK-01346",
+              "TK-01362",
+              "TK-01565"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "período sem tickets",
+      "request": {
+        "start": "2026-07-01",
+        "end": "2026-07-31"
+      },
+      "status": 200,
+      "response": {
+        "start": "2026-07-01",
+        "end": "2026-07-31",
+        "total_tickets": 0,
+        "topics": []
+      }
+    },
+    {
+      "name": "período invertido",
+      "request": {
+        "start": "2026-08-31",
+        "end": "2026-08-01"
+      },
+      "status": 422,
+      "response": {
+        "detail": "A data inicial é posterior à data final"
+      }
+    },
+    {
+      "name": "campo obrigatório ausente",
+      "request": {
+        "start": "2026-08-01"
+      },
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "end"
+            ],
+            "msg": "<texto>",
+            "input": {
+              "start": "2026-08-01"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "data em formato inválido",
+      "request": {
+        "start": "01/08/2026",
+        "end": "2026-08-31"
+      },
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "date_from_datetime_parsing",
+            "loc": [
+              "body",
+              "start"
+            ],
+            "msg": "<texto>",
+            "input": "01/08/2026"
+          }
+        ]
+      }
+    },
+    {
+      "name": "data inexistente",
+      "request": {
+        "start": "2026-08-01",
+        "end": "2026-08-32"
+      },
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "date_from_datetime_parsing",
+            "loc": [
+              "body",
+              "end"
+            ],
+            "msg": "<texto>",
+            "input": "2026-08-32"
+          }
+        ]
+      }
+    },
+    {
+      "name": "JSON malformado",
+      "request": "{\"start\": \"2026-08-01\", \"end\": ",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "json_invalid",
+            "loc": [
+              "body",
+              31
+            ],
+            "msg": "<texto>",
+            "input": {}
+          }
+        ]
+      }
+    }
+  ]
+}

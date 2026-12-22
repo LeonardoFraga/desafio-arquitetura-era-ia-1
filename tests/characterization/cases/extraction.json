@@ -1,0 +1,215 @@
+{
+  "path": "/tickets/extraction",
+  "cases": [
+    {
+      "name": "nota fiscal, pedido e produto",
+      "request": {
+        "ticket_id": "TK-00036",
+        "text": "Tenho aqui a nota fiscal 927477. Recebi o tapete de yoga e o aparelho não liga, pedido nº 389511. É só uma dúvida. Prefiro contato por e-mail. Podem me ajudar, por favor?"
+      },
+      "status": 200,
+      "response": {
+        "ticket_id": "TK-00036",
+        "order_number": "#389511",
+        "product": "tapete de yoga"
+      }
+    },
+    {
+      "name": "nota fiscal e pedido, sem produto",
+      "request": {
+        "ticket_id": "TK-00002",
+        "text": "Tenho aqui a nota fiscal 530720. O produto veio quebrado na caixa, pedido #605065. Sou cliente da loja há bastante tempo. Fico no aguardo de uma solução."
+      },
+      "status": 200,
+      "response": {
+        "ticket_id": "TK-00002",
+        "order_number": "#605065",
+        "product": null
+      }
+    },
+    {
+      "name": "pedido sem nota fiscal nem produto",
+      "request": {
+        "ticket_id": "TK-00003",
+        "text": "Vocês têm loja física na minha cidade? Referente ao pedido #117367. Moro em Campinas, caso ajude. Prefiro contato por e-mail. Obrigado desde já. Fico no aguardo de uma solução."
+      },
+      "status": 200,
+      "response": {
+        "ticket_id": "TK-00003",
+        "order_number": "#117367",
+        "product": null
+      }
+    },
+    {
+      "name": "sem pedido e sem produto",
+      "request": {
+        "ticket_id": "TK-00001",
+        "text": "O código de rastreio do pedido não mostra nenhuma atualização. Aguardo retorno. Obrigado desde já. Sou cliente da loja há bastante tempo. Moro em Campinas, caso ajude."
+      },
+      "status": 200,
+      "response": {
+        "ticket_id": "TK-00001",
+        "order_number": null,
+        "product": null
+      }
+    },
+    {
+      "name": "produto sem pedido",
+      "request": {
+        "ticket_id": "TK-00007",
+        "text": "Não consigo acompanhar o rastreio da entrega de o notebook 14 polegadas. Fico no aguardo de uma solução. Podem me ajudar, por favor? Já tentei resolver pelo chat, sem sucesso."
+      },
+      "status": 200,
+      "response": {
+        "ticket_id": "TK-00007",
+        "order_number": null,
+        "product": "notebook 14 polegadas"
+      }
+    },
+    {
+      "name": "nota fiscal sem pedido",
+      "request": {
+        "ticket_id": "TK-00042",
+        "text": "Tenho aqui a nota fiscal 530720 e quero saber como fazer a troca."
+      },
+      "status": 200,
+      "response": {
+        "ticket_id": "TK-00042",
+        "order_number": null,
+        "product": null
+      }
+    },
+    {
+      "name": "texto com quebra de linha",
+      "request": {
+        "ticket_id": "TK-00042",
+        "text": "Olá\nMeu pedido 481516 da cafeteira elétrica não chegou"
+      },
+      "status": 200,
+      "response": {
+        "ticket_id": "TK-00042",
+        "order_number": "#481516",
+        "product": "cafeteira elétrica"
+      }
+    },
+    {
+      "name": "campos com um caractere",
+      "request": {
+        "ticket_id": "T",
+        "text": "x"
+      },
+      "status": 200,
+      "response": {
+        "ticket_id": "T",
+        "order_number": null,
+        "product": null
+      }
+    },
+    {
+      "name": "campo obrigatório ausente",
+      "request": {
+        "ticket_id": "TK-00042"
+      },
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "text"
+            ],
+            "msg": "<texto>",
+            "input": {
+              "ticket_id": "TK-00042"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "campos vazios",
+      "request": {
+        "ticket_id": "",
+        "text": ""
+      },
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "string_too_short",
+            "loc": [
+              "body",
+              "ticket_id"
+            ],
+            "msg": "<texto>",
+            "input": "",
+            "ctx": {
+              "min_length": 1
+            }
+          },
+          {
+            "type": "string_too_short",
+            "loc": [
+              "body",
+              "text"
+            ],
+            "msg": "<texto>",
+            "input": "",
+            "ctx": {
+              "min_length": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "tipos errados",
+      "request": {
+        "ticket_id": 42,
+        "text": null
+      },
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "string_type",
+            "loc": [
+              "body",
+              "ticket_id"
+            ],
+            "msg": "<texto>",
+            "input": 42
+          },
+          {
+            "type": "string_type",
+            "loc": [
+              "body",
+              "text"
+            ],
+            "msg": "<texto>",
+            "input": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "JSON malformado",
+      "request": "{\"ticket_id\": \"TK-00042\", \"text\": ",
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "json_invalid",
+            "loc": [
+              "body",
+              34
+            ],
+            "msg": "<texto>",
+            "input": {}
+          }
+        ]
+      }
+    }
+  ]
+}
