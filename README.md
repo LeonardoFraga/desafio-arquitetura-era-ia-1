@@ -4,7 +4,7 @@ API de um helpdesk de loja online com quatro features de IA: classificar ticket,
 
 ## Diagnóstico da v1
 
-A aplicação recebida tem quatro dores. Cada uma foi reproduzida com o ambiente no ar (ver [Como rodar](#como-rodar)) e os comandos abaixo, executados na raiz do repositório. O `/admin/calls` do provider simulado registra toda chamada a modelo que ele recebe, inclusive as que falham.
+A aplicação recebida tem quatro dores. Cada uma foi reproduzida com o ambiente no ar (ver [Como rodar](#como-rodar)) e os comandos abaixo, executados na raiz do repositório. Os comandos e os trechos de código valem na tag `v1-coupled`. O `/admin/calls` do provider simulado registra toda chamada a modelo que ele recebe, inclusive as que falham.
 
 | Dor | Observado | Causa em `app/helpdesk/` |
 |---|---|---|
@@ -196,6 +196,8 @@ curl -s localhost:8000/health
 ```
 
 A resposta esperada é `{"status":"ok"}`.
+
+Depois de mudar a configuração em `gateway/`, rode `docker compose restart gateway` e, em seguida, `docker compose up -d --wait`. O `up` sozinho não reinicia o gateway, porque o Compose não percebe mudança no conteúdo desses arquivos.
 
 ### Testes de caracterização
 
