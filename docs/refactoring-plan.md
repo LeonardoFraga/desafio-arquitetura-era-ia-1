@@ -2,7 +2,7 @@
 
 O objetivo é que a aplicação peça uma capacidade ("classificar ticket") e a infraestrutura decida modelo, provider, formato e credencial. O comportamento externo não muda nesta etapa: mesmas rotas, mesmos modos de resposta, mesma saída. Streaming, execução assíncrona, fallback e orçamentos vêm depois da tag.
 
-Este é o plano original, escrito antes do piloto. Todo valor marcado como **projeção** foi calculado sobre a estrutura planejada, não sobre código da aplicação.
+As seções 1 a 7 são o plano original, escrito antes do piloto e mantido como estava. Nelas, todo valor marcado como **projeção** foi calculado sobre a estrutura planejada, não sobre código da aplicação. A seção 8 traz o resultado do piloto, a 9 o que mudou no plano e a 10 o registro das entregas do agente. **Onde a seção 9 diverge das anteriores, vale a 9.**
 
 ## 1. Ponto de partida
 
@@ -206,3 +206,137 @@ Teste e métrica podem rejeitar sozinhos; aceitar exige os cinco itens. Um teste
 **Rejeição.** A entrega volta com a saída exata do comando que falhou, sem a solução pronta. Duas rejeições seguidas pelo mesmo motivo param o passo: o problema provavelmente está no plano, que é revisto antes de nova tentativa.
 
 **Registro.** Para cada entrega se anota o que foi pedido, o resultado das verificações, a decisão e o motivo.
+
+## 8. Resultado do piloto
+
+**Decisão: ajustar e seguir.** A suíte passou, as dependências ficaram como planejado e as perguntas 1 a 5 tiveram a resposta esperada. O ajuste vem da pergunta 8, que contradisse a expectativa, e de problemas de operação do gateway. Nada disso muda a porta nem a escolha do LiteLLM.
+
+O piloto está no commit `2aaaf77`. As perguntas 2 a 5 foram respondidas no ambiente do repositório. As outras usaram um ambiente temporário separado, com o mesmo provider, gateway e banco e a configuração de resiliência prevista para depois da tag.
+
+### Medição antes e depois
+
+Os dois lados foram medidos com `metrics/coupling.py`, sem avisos. Todos os valores coincidem com a projeção da seção 5.
+
+| Componente | Antes: Ca/Ce, D | Depois: Ca/Ce, D |
+|---|---|---|
+| `classification` | 1/3, 0,25 | 1/2, 0,33 |
+| `llm` | 4/1, 0,80 | 3/1, 0,75 |
+| `config` | 6/0, 1,00 | 5/0, 1,00 |
+| `ports` | não existia | 2/0, 0,00 |
+| `gateway` | não existia | 1/1, 0,50 |
+| `main` | 0/5, 0,00 | 0/6, 0,00 |
+
+Os demais componentes não mudaram. `llm` e `config` continuam na zona de dor.
+
+### Respostas às perguntas
+
+| # | Resposta | Observado |
+|---|---|---|
+| 1 | Sim | 43 entradas das quatro tarefas, nos dois `large`, direto e pelo gateway: mesmo texto. A maior saída teve 613 tokens, para um limite de 2.000 |
+| 2 | Só as do gateway | 3 chamadas por requisição, em `error_500` e em `error_429` |
+| 3 | 0,012 s na mediana | 1,083 s direto e 1,095 s pelo gateway, em 20 chamadas de cada |
+| 4 | Sim | Do zero em 23 a 25 s, com as imagens já baixadas; com o volume existente e a mesma chave, em 19,8 s. O `gateway` ocupa 535 MiB após a subida |
+| 5 | Sim | A F1 passou a ser atendida pelo outro `large` depois de reiniciar só o `gateway`; o `app` não reiniciou |
+| 6 | Sim, com ressalvas | Recusa com `429` em cerca de 0,01 s, sem chamada ao provider. Reiniciar zera o limite por minuto. O gasto sobrevive ao reinício normal, mas o mais recente se perde se o processo for morto |
+| 7 | Sim | Na F1, sucesso pelo equivalente em cerca de 3 s com `error_500` e em 5,2 s com `timeout` |
+| 8 | **Há fallback, ao contrário do esperado** | Com o primário em `slow`, primeiro texto em 4,9 s pelo equivalente. Com os dois `large` em `slow`, a lista de fallbacks falha em 8,1 s sem tentar o `mini`; em cadeia, o `mini` responde em 8,4 s |
+| 9 | Sim | Primeiro texto em cerca de 0,8 s, de um total de 18 s. O `midstream_error` chega como evento de erro nos dois providers |
+| 10 | Sim | 34 lotes em 10,0 a 10,2 s, somando 5.000 tickets. Com os dois `large` em `timeout`, 29,6 a 29,7 s |
+
+### Tempo e tentativas em falha
+
+O número de tentativas é o da v1, mas a falha não se comporta igual:
+
+| Falha do provider | v1 | F1 pelo gateway |
+|---|---|---|
+| `error_500` | 3 chamadas, `500` em 1,3 s (F4) | 3 chamadas, `500` em 4,5 a 5,3 s |
+| `error_429` | não medido no piloto | 3 chamadas, erro em 6,8 a 7,0 s |
+| `timeout` | `504` da borda aos 30 s | `500` aos 25 s, e o gateway continua trabalhando |
+
+A demora extra é a espera entre tentativas, que o gateway também faz depois da última. No `timeout`, a segunda chamada ao provider começou cinco minutos depois da primeira, muito depois de a aplicação desistir. Com três tentativas de 300 s, seriam até 15 minutos de trabalho sem cliente (cálculo). A suíte não injeta falhas e por isso não acusa essas diferenças.
+
+### Hipóteses
+
+1. **A métrica quase não mostra ganho no piloto: confirmada.** `config` segue em 1,00, `llm` caiu só 0,05 e `classification` piorou.
+2. **Uma única operação na porta atende às quatro features na v2: indício favorável, ainda sem prova.** As quatro capacidades responderam ao mesmo formato de chamada, mas F2, F3 e F4 ainda não usam a porta. O streaming, depois da tag, vai exigir uma segunda operação.
+3. **O gateway esconde a diferença entre os formatos: confirmada no sucesso e no streaming, parcial no erro.** O texto e o status do erro variam (`500`, `408` ou `429`). Essa diferença deve ficar contida em `gateway`.
+
+### Achados da revisão independente
+
+Nenhum bloqueou o piloto. Os três primeiros serão corrigidos antes do passo 1.
+
+| Achado | Destino |
+|---|---|
+| Trocar a chave da aplicação no `.env`, com o volume antigo, impede a subida | Corrigir antes de escalar |
+| Com volume existente, o healthcheck fica verde mesmo se o script de chaves falhar | Corrigir antes de escalar |
+| `docker compose up` não reinicia o `gateway` quando só a configuração mudou | Corrigir antes de escalar |
+| Sem prazo próprio, o gateway repete depois que a aplicação desistiu | Revisão 1 |
+| Sem o banco, a F1 responde `200` logo após a parada e `500` depois de 75 s, quando o cache da chave expira | Limite conhecido: o Postgres vira dependência da chamada, não só da subida. Vai para o ADR do gateway |
+
+## 9. Revisão do plano após o piloto
+
+| # | O que era | O que passa a ser | O que motivou |
+|---|---|---|---|
+| 1 | Sem prazo no gateway até depois da tag; duas repetições para qualquer falha (seção 3) | Prazo de 20 s por tentativa já na v2, sem repetir `timeout`. `500` e `429` mantêm três tentativas | Segunda chamada cinco minutos depois da primeira, já sem cliente |
+| 2 | "São as mesmas três tentativas da v1", como se a falha fosse equivalente (seção 3) | Mesma contagem, com tempo e status diferentes. Diferença aceita na v2 | `500` em cerca de 5 s, e não em 1,3 s; provider travado vira `500`, e não `504` |
+| 3 | D medido a cada passo, sem dizer o que ele pode julgar (seções 6 e 7) | A cada passo valem as dependências; o D só julga o conjunto a partir do passo 3 | `config` perdeu um dependente e ficou em 1,00; `classification` melhorou no desenho e piorou no número |
+| 4 | Expectativa de erro, sem fallback, em `slow` com streaming (pergunta 8); forma do fallback em aberto | Fallback em cadeia: o primário aponta para o equivalente, e este para o `mini`, onde o modelo fraco for aceito. Entra depois da tag | Dois `large` em `slow`: a lista falha em 8,1 s, a cadeia responde em 8,4 s |
+| 5 | Erros `503` depois da tag, sem dizer o que converter (seção 3) | Depois da tag, o módulo `gateway` converte `500`, `408` e `429` em um único erro, que a borda recebe como `503` | O status final segue a última falha, e os três apareceram |
+| 6 | Aceite só com subida, suíte, métrica e caminho da chamada (seção 7) | Aceite inclui as verificações operacionais abaixo | Os três primeiros achados da revisão passavam pelo aceite original |
+
+### Revisão 1: por que 20 s
+
+- **Mínimo:** a F2 síncrona leva cerca de 16 s. Um prazo menor cortaria respostas boas.
+- **Máximo:** a aplicação desiste aos 25 s, e o gateway precisa terminar antes.
+- **Sem repetir `timeout`:** duas tentativas de 20 s não cabem em 25 s. A segunda só trabalharia para ninguém.
+- **Com `500` antes:** no piloto, a terceira tentativa começou 2,5 s depois da primeira. Se ela travar, o gateway encerra perto de 22,5 s (cálculo).
+
+A política de não repetir `timeout` funcionou no ambiente temporário, com prazos menores. O valor de 20 s ainda não foi executado. Ele entra na configuração até o passo 2 e só é aceito se a F2 responder com o mesmo texto e se, com o provider em `timeout`, houver uma única chamada e nenhuma outra depois do erro.
+
+O que esse prazo **não** resolve:
+
+- A F1 e a F4 ainda esperam cerca de 20 s por um provider travado. Prazos por capacidade ficam para depois da tag.
+- Depois de duas recusas por `429`, cuja espera é maior, uma terceira tentativa travada pode passar dos 25 s.
+- O prazo vale por chamada. O relatório do mês continua em `504`, e a aplicação segue processando os lotes depois dele.
+- O provider pode concluir e cobrar uma chamada que o gateway abandonou. Isso foi visto no modo `slow`.
+
+### Revisão 3: o que a métrica julga em cada passo
+
+| Momento | A métrica consegue julgar | Não consegue julgar |
+|---|---|---|
+| Passos 1 e 2 | Se a feature deixou `llm` e `config`, se só `main` importa `gateway`, se surgiu componente novo na zona de dor | Progresso pelo D. No passo 2, `llm` deve chegar a I = 0,50 e sair da zona de dor só porque perdeu dependentes: ele continua concreto e com SDK de provider |
+| Passo 3 | O D do conjunto: `llm` e `config` não existem mais | Comportamento e tempo, que são da suíte e das medições |
+| Passo 4 | O critério de pronto da métrica | Ausência de chaves e uso exclusivo do gateway, que têm verificação própria |
+
+A subida do D de uma feature migrada para 0,33 é esperada e não rejeita a entrega.
+
+### Revisão 6: verificações acrescentadas ao aceite
+
+- **Mudou a configuração do gateway:** executar `docker compose restart gateway` e esperar ficar saudável (cerca de 11 s no piloto) antes da suíte. Sem isso, os testes podem passar contra a configuração antiga.
+- **Mudou a criação de chaves ou o compose:** subir com volume vazio, com volume existente e com a chave da aplicação trocada. Nos três casos a F1 precisa responder `200`.
+- **Script de chaves com falha:** o `gateway` não pode ficar saudável.
+- **Todo passo:** com `error_500`, contar três chamadas da feature migrada em `/admin/calls`. Com o `gateway` parado, ela falha e o registro não cresce.
+
+A ordem da escala não muda. As correções vêm antes do passo 1.
+
+## 10. Registro do handoff
+
+O agente usado é o Claude Code, com dois papéis: um agente implementa, e outro revisa sem acesso ao raciocínio do primeiro. Cada entrega decidida, aceita ou rejeitada, ganha uma subseção no fim desta seção, com os mesmos quatro campos. Os registros anteriores não são reescritos.
+
+### Entrega 1: piloto de `classification` (22/12/2026, commit `2aaaf77`)
+
+**Pedido.** Executar só o escopo da seção 5: a porta `LanguageModel`, o adaptador `gateway`, a migração de `classification`, a montagem em `main` e os serviços no compose. Responder com evidência às dez perguntas e às três hipóteses.
+
+**Verificações.** O revisor executou de novo, sem usar o relato de quem implementou como prova:
+
+| Verificação | Resultado |
+|---|---|
+| Suíte de caracterização | 42 de 42, sem alteração nos testes |
+| Métrica | Igual à projeção |
+| `error_500` | Três tentativas, todas do gateway |
+| `gateway` parado | A F1 falha e nada chega ao provider |
+| Troca de modelo | Só o `gateway` reiniciou |
+
+**Resultado.** Código aceito, com cinco achados não bloqueantes (seção 8). Testes e métrica não apontaram nenhum deles: vieram da revisão.
+
+**Decisão.** Ajustar e seguir. Três achados são corrigidos antes do passo 1, um virou a revisão 1 e outro fica registrado como limite conhecido.
