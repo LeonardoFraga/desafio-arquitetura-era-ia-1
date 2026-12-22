@@ -1,7 +1,9 @@
 services:
   provider-fake:
     build: ./provider-fake
-    env_file: .env
+    environment:
+      FAKE_OPENAI_KEY: ${FAKE_OPENAI_KEY}
+      FAKE_ANTHROPIC_KEY: ${FAKE_ANTHROPIC_KEY}
     ports:
       - "8090:8090"
 
@@ -15,9 +17,49 @@ services:
       app:
         condition: service_healthy
 
+  gateway-db:
+    image: postgres:17.11-alpine
+    environment:
+      POSTGRES_USER: gateway
+      POSTGRES_PASSWORD: ${GATEWAY_DB_PASSWORD}
+    volumes:
+      - gateway-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "gateway", "-h", "127.0.0.1"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  gateway:
+    image: ghcr.io/berriai/litellm:v1.102.1
+    entrypoint: ["sh", "/gateway/entrypoint.sh"]
+    environment:
+      LITELLM_MASTER_KEY: ${GATEWAY_MASTER_KEY}
+      DATABASE_URL: postgresql://gateway:${GATEWAY_DB_PASSWORD}@gateway-db:5432/gateway
+      # Sem isto, o LiteLLM busca a tabela de preços na internet ao subir.
+      LITELLM_LOCAL_MODEL_COST_MAP: "True"
+      GATEWAY_APP_KEY: ${GATEWAY_APP_KEY}
+      FAKE_OPENAI_KEY: ${FAKE_OPENAI_KEY}
+      FAKE_ANTHROPIC_KEY: ${FAKE_ANTHROPIC_KEY}
+    volumes:
+      - ./gateway:/gateway:ro
+    healthcheck:
+      # A consulta usa a chave da aplicação: só passa depois que ela existe.
+      test: ["CMD", "python", "-c", "import os, urllib.request as r; r.urlopen(r.Request('http://127.0.0.1:4000/v1/models', headers={'Authorization': 'Bearer ' + os.environ['GATEWAY_APP_KEY']}))"]
+      interval: 3s
+      timeout: 5s
+      retries: 60
+    depends_on:
+      gateway-db:
+        condition: service_healthy
+
   app:
     build: ./app
-    env_file: .env
+    environment:
+      GATEWAY_URL: http://gateway:4000/v1
+      GATEWAY_API_KEY: ${GATEWAY_APP_KEY}
+      FAKE_OPENAI_KEY: ${FAKE_OPENAI_KEY}
+      FAKE_ANTHROPIC_KEY: ${FAKE_ANTHROPIC_KEY}
     volumes:
       - ./data:/data:ro
     healthcheck:
@@ -28,3 +70,8 @@ services:
     depends_on:
       provider-fake:
         condition: service_healthy
+      gateway:
+        condition: service_healthy
+
+volumes:
+  gateway-db:
