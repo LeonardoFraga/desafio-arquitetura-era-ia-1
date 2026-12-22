@@ -1,6 +1,6 @@
 # Helpdesk com IA
 
-API de um helpdesk de loja online com quatro features de IA: classificar ticket, sugerir resposta, extrair dados do pedido e gerar o relatório de temas. A aplicação (`app/`, Python 3.12 com FastAPI) chama diretamente os SDKs da OpenAI e da Anthropic. Aqui os dois providers são simulados pelo `provider-fake/`, e todo acesso passa pela borda, um nginx em `http://localhost:8000`.
+API de um helpdesk de loja online com quatro features de IA: classificar ticket, sugerir resposta, extrair dados do pedido e gerar o relatório de temas. A aplicação (`app/`, Python 3.12 com FastAPI) pede capacidades a um gateway de IA (LiteLLM, configurado em `gateway/`), que escolhe o modelo e guarda as chaves da OpenAI e da Anthropic. Aqui os dois providers são simulados pelo `provider-fake/`, e todo acesso à API passa pela borda, um nginx em `http://localhost:8000`.
 
 ## Diagnóstico da v1
 
