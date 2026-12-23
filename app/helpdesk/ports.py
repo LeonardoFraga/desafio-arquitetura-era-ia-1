@@ -4,8 +4,12 @@ from typing import Protocol
 from .schemas import Ticket
 
 
+class ModelUnavailable(Exception):
+    pass
+
+
 class LanguageModel(Protocol):
-    def generate(self, capability: str, message: str) -> str: ...
+    async def generate(self, capability: str, message: str, deadline: float) -> str: ...
 
 
 class TicketSource(Protocol):

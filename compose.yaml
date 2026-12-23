@@ -40,6 +40,8 @@ services:
       # Sem isto, o LiteLLM busca a tabela de preços na internet ao subir.
       LITELLM_LOCAL_MODEL_COST_MAP: "True"
       GATEWAY_APP_KEY: ${GATEWAY_APP_KEY}
+      GATEWAY_DEMO_BUDGET_KEY: ${GATEWAY_DEMO_BUDGET_KEY}
+      GATEWAY_DEMO_LIMIT_KEY: ${GATEWAY_DEMO_LIMIT_KEY}
       FAKE_OPENAI_KEY: ${FAKE_OPENAI_KEY}
       FAKE_ANTHROPIC_KEY: ${FAKE_ANTHROPIC_KEY}
     volumes:

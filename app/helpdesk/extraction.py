@@ -8,9 +8,12 @@ from .schemas import OrderData, TicketInput
 
 ORDER_FORMAT = re.compile(r"^#\d{6}$")
 
+# Abaixo dos 15 s aceitos para uma resposta síncrona.
+DEADLINE_SECONDS = 14
 
-def extract(ticket: TicketInput, model: LanguageModel) -> OrderData:
-    text = model.generate("extract-order", f"TASK: extract\n{ticket.text}")
+
+async def extract(ticket: TicketInput, model: LanguageModel) -> OrderData:
+    text = await model.generate("extract-order", f"TASK: extract\n{ticket.text}", DEADLINE_SECONDS)
     data = json.loads(text)
     order_number = data.get("order_number")
     if order_number is not None and not ORDER_FORMAT.match(order_number):

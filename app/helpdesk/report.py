@@ -6,9 +6,11 @@ from .ports import LanguageModel, TicketSource
 from .schemas import PeriodInput, Topic, TopicsReport
 
 TICKETS_PER_CALL = 150
+# Vale por lote: um período com vários lotes ainda passa dos 30 s da borda.
+DEADLINE_SECONDS = 25
 
 
-def topics(period: PeriodInput, tickets: TicketSource, model: LanguageModel) -> TopicsReport:
+async def topics(period: PeriodInput, tickets: TicketSource, model: LanguageModel) -> TopicsReport:
     if period.start > period.end:
         raise HTTPException(status_code=422, detail="A data inicial é posterior à data final")
 
@@ -19,7 +21,8 @@ def topics(period: PeriodInput, tickets: TicketSource, model: LanguageModel) -> 
     for first in range(0, len(selected), TICKETS_PER_CALL):
         batch = selected[first:first + TICKETS_PER_CALL]
         content = "\n".join(f"[{t.id}] {t.text}" for t in batch)
-        answer = json.loads(model.generate("topics-report", f"TASK: topics\n{content}"))
+        text = await model.generate("topics-report", f"TASK: topics\n{content}", DEADLINE_SECONDS)
+        answer = json.loads(text)
         for item in answer["topics"]:
             current = totals.setdefault(item["topic"], {"count": 0, "examples": []})
             current["count"] += item["count"]

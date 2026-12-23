@@ -5,6 +5,12 @@ physical_models:
     api_key: os.environ/FAKE_OPENAI_KEY
     input_cost_per_token: 0.0000025
     output_cost_per_token: 0.00001
+  gpt-fake-mini: &gpt-fake-mini
+    model: openai/gpt-fake-mini
+    api_base: http://provider-fake:8090/openai/v1
+    api_key: os.environ/FAKE_OPENAI_KEY
+    input_cost_per_token: 0.00000015
+    output_cost_per_token: 0.0000006
   claude-fake-large: &claude-fake-large
     model: anthropic/claude-fake-large
     api_base: http://provider-fake:8090/anthropic
@@ -12,19 +18,55 @@ physical_models:
     max_tokens: 2000
     input_cost_per_token: 0.000003
     output_cost_per_token: 0.000015
+  claude-fake-mini: &claude-fake-mini
+    model: anthropic/claude-fake-mini
+    api_base: http://provider-fake:8090/anthropic
+    api_key: os.environ/FAKE_ANTHROPIC_KEY
+    max_tokens: 2000
+    input_cost_per_token: 0.0000008
+    output_cost_per_token: 0.000004
 
 model_list:
   - model_name: classify-ticket
-    litellm_params: *gpt-fake-large
+    litellm_params: {<<: *gpt-fake-large, timeout: 4}
+  - model_name: classify-ticket-alt
+    litellm_params: {<<: *claude-fake-large, timeout: 4}
+  - model_name: classify-ticket-mini
+    litellm_params: {<<: *gpt-fake-mini, timeout: 4}
+
+  # Sem streaming, a sugestão completa leva 16 s.
   - model_name: suggest-reply
-    litellm_params: *claude-fake-large
+    litellm_params: {<<: *claude-fake-large, timeout: 20, stream_timeout: 4}
+  - model_name: suggest-reply-alt
+    litellm_params: {<<: *gpt-fake-large, timeout: 20, stream_timeout: 4}
+  - model_name: suggest-reply-mini
+    litellm_params: {<<: *claude-fake-mini, timeout: 20, stream_timeout: 4}
+
   - model_name: topics-report
-    litellm_params: *claude-fake-large
+    litellm_params: {<<: *claude-fake-large, timeout: 13}
+  - model_name: topics-report-alt
+    litellm_params: {<<: *gpt-fake-large, timeout: 13}
+  - model_name: topics-report-mini
+    litellm_params: {<<: *claude-fake-mini, timeout: 5}
+
   - model_name: extract-order
-    litellm_params: *gpt-fake-large
+    litellm_params: {<<: *gpt-fake-large, timeout: 4}
+  - model_name: extract-order-alt
+    litellm_params: {<<: *claude-fake-large, timeout: 4}
 
 router_settings:
-  num_retries: 2
-  timeout: 20
+  num_retries: 1
   retry_policy:
+    InternalServerErrorRetries: 1
+    RateLimitErrorRetries: 0
     TimeoutErrorRetries: 0
+  disable_cooldowns: true
+  # Em cadeia: numa lista única, a falha por stream_timeout não chega ao terceiro destino.
+  fallbacks:
+    - classify-ticket: [classify-ticket-alt]
+    - classify-ticket-alt: [classify-ticket-mini]
+    - suggest-reply: [suggest-reply-alt]
+    - suggest-reply-alt: [suggest-reply-mini]
+    - topics-report: [topics-report-alt]
+    - topics-report-alt: [topics-report-mini]
+    - extract-order: [extract-order-alt]
