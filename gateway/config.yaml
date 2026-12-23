@@ -34,13 +34,12 @@ model_list:
   - model_name: classify-ticket-mini
     litellm_params: {<<: *gpt-fake-mini, timeout: 4}
 
-  # Sem streaming, a sugestão completa leva 16 s.
   - model_name: suggest-reply
-    litellm_params: {<<: *claude-fake-large, timeout: 20, stream_timeout: 4}
+    litellm_params: {<<: *claude-fake-large, timeout: 4}
   - model_name: suggest-reply-alt
-    litellm_params: {<<: *gpt-fake-large, timeout: 20, stream_timeout: 4}
+    litellm_params: {<<: *gpt-fake-large, timeout: 4}
   - model_name: suggest-reply-mini
-    litellm_params: {<<: *claude-fake-mini, timeout: 20, stream_timeout: 4}
+    litellm_params: {<<: *claude-fake-mini, timeout: 4}
 
   - model_name: topics-report
     litellm_params: {<<: *claude-fake-large, timeout: 13}
@@ -61,7 +60,7 @@ router_settings:
     RateLimitErrorRetries: 0
     TimeoutErrorRetries: 0
   disable_cooldowns: true
-  # Em cadeia: numa lista única, a falha por stream_timeout não chega ao terceiro destino.
+  # Em cadeia: numa lista única, o timeout em streaming não chega ao terceiro destino.
   fallbacks:
     - classify-ticket: [classify-ticket-alt]
     - classify-ticket-alt: [classify-ticket-mini]

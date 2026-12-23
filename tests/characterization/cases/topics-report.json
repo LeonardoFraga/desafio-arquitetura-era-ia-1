@@ -300,6 +300,156 @@
       }
     },
     {
+      "name": "mês inteiro",
+      "request": {
+        "start": "2026-08-01",
+        "end": "2026-08-31"
+      },
+      "status": 200,
+      "response": {
+        "start": "2026-08-01",
+        "end": "2026-08-31",
+        "total_tickets": 5000,
+        "topics": [
+          {
+            "topic": "Atraso na entrega",
+            "count": 570,
+            "examples": [
+              "TK-00010",
+              "TK-00025",
+              "TK-00028"
+            ]
+          },
+          {
+            "topic": "Pedido extraviado",
+            "count": 512,
+            "examples": [
+              "TK-00005",
+              "TK-00006",
+              "TK-00009"
+            ]
+          },
+          {
+            "topic": "Problema no rastreio",
+            "count": 486,
+            "examples": [
+              "TK-00001",
+              "TK-00007",
+              "TK-00008"
+            ]
+          },
+          {
+            "topic": "Troca por tamanho",
+            "count": 428,
+            "examples": [
+              "TK-00015",
+              "TK-00039",
+              "TK-00045"
+            ]
+          },
+          {
+            "topic": "Arrependimento de compra",
+            "count": 419,
+            "examples": [
+              "TK-00022",
+              "TK-00034",
+              "TK-00044"
+            ]
+          },
+          {
+            "topic": "Produto danificado",
+            "count": 298,
+            "examples": [
+              "TK-00002",
+              "TK-00040",
+              "TK-00048"
+            ]
+          },
+          {
+            "topic": "Problema com boleto",
+            "count": 297,
+            "examples": [
+              "TK-00020",
+              "TK-00027",
+              "TK-00029"
+            ]
+          },
+          {
+            "topic": "Cobrança duplicada",
+            "count": 287,
+            "examples": [
+              "TK-00058",
+              "TK-00099",
+              "TK-00102"
+            ]
+          },
+          {
+            "topic": "Pix não reconhecido",
+            "count": 280,
+            "examples": [
+              "TK-00021",
+              "TK-00023",
+              "TK-00050"
+            ]
+          },
+          {
+            "topic": "Defeito de fabricação",
+            "count": 279,
+            "examples": [
+              "TK-00035",
+              "TK-00041",
+              "TK-00071"
+            ]
+          },
+          {
+            "topic": "Estorno pendente",
+            "count": 277,
+            "examples": [
+              "TK-00024",
+              "TK-00033",
+              "TK-00046"
+            ]
+          },
+          {
+            "topic": "Produto não liga",
+            "count": 275,
+            "examples": [
+              "TK-00018",
+              "TK-00030",
+              "TK-00036"
+            ]
+          },
+          {
+            "topic": "Outros assuntos",
+            "count": 219,
+            "examples": [
+              "TK-00003",
+              "TK-00011",
+              "TK-00017"
+            ]
+          },
+          {
+            "topic": "Acesso à conta",
+            "count": 197,
+            "examples": [
+              "TK-00012",
+              "TK-00014",
+              "TK-00072"
+            ]
+          },
+          {
+            "topic": "Cupom de desconto",
+            "count": 176,
+            "examples": [
+              "TK-00004",
+              "TK-00107",
+              "TK-00108"
+            ]
+          }
+        ]
+      }
+    },
+    {
       "name": "período sem tickets",
       "request": {
         "start": "2026-07-01",

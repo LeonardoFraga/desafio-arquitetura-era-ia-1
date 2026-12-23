@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -23,7 +24,8 @@ def load_cases():
 
 
 CASES = load_cases()
-CONCURRENT_CASE = "reply-suggestion: entrega, em texto com quebra de linha"
+SUGGESTION_CASE = "reply-suggestion: entrega, em texto com quebra de linha"
+REPORT_CASE = "topics-report: um dia com mais de um lote"
 
 
 def without_pydantic_wording(body):
@@ -40,6 +42,10 @@ def without_pydantic_wording(body):
     return body
 
 
+def reset_providers():
+    httpx.post(f"{PROVIDER_URL}/admin/reset").raise_for_status()
+
+
 @pytest.fixture(scope="session")
 def helpdesk():
     with httpx.Client(base_url=BASE_URL, timeout=TIMEOUT_SECONDS) as client:
@@ -48,44 +54,147 @@ def helpdesk():
         except httpx.HTTPError as error:
             pytest.exit(f"A aplicação não está no ar em {BASE_URL}: {error}\n"
                         "Suba o ambiente com: docker compose up -d --build --wait", returncode=2)
+        reset_providers()
         yield client
 
 
-def check(helpdesk, path, case):
-    request = case["request"]
+def post(helpdesk, path, request):
     # Um request em texto vai como está: é o caso do JSON malformado.
     if isinstance(request, str):
-        body = {"content": request, "headers": {"Content-Type": "application/json"}}
-    else:
-        body = {"json": request}
-    response = helpdesk.post(path, **body)
+        return helpdesk.post(path, content=request, headers={"Content-Type": "application/json"})
+    return helpdesk.post(path, json=request)
 
-    assert response.status_code == case["status"], response.text
+
+def json_body(response, status):
+    assert response.status_code == status, response.text
     assert response.headers["content-type"] == "application/json"
-    assert without_pydantic_wording(response.json()) == case["response"]
+    return without_pydantic_wording(response.json())
 
 
-def suggestion_calls():
-    calls = httpx.get(f"{PROVIDER_URL}/admin/calls").raise_for_status().json()
-    return {call["id"] for call in calls if call["task"] == "suggest"}
+def read_events(response):
+    """Devolve o texto recebido e o evento final, conferindo o formato de cada evento."""
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "text/event-stream"
+    *chunks, final, rest = "".join(response.iter_text()).split("\n\n")
+    assert rest == ""
+    text = ""
+    for chunk in chunks:
+        assert chunk.startswith("data: "), chunk
+        data = json.loads(chunk.removeprefix("data: "))
+        assert list(data) == ["chunk"]
+        text += data["chunk"]
+    event, data = re.fullmatch(r"event: (\w+)\ndata: (.+)", final).groups()
+    return text, event, json.loads(data)
 
 
-@pytest.mark.parametrize("name", [CONCURRENT_CASE])
-def test_slow_request_does_not_hold_a_fast_one(helpdesk, name):
-    previous_calls = suggestion_calls()
-    with ThreadPoolExecutor() as pool:
-        pending = pool.submit(check, helpdesk, *CASES[name])
-        deadline = time.monotonic() + 10
-        while not suggestion_calls() - previous_calls:
-            assert time.monotonic() < deadline, "a sugestão não chegou ao provider"
-            time.sleep(0.05)
+def follow_report(helpdesk, request):
+    """Acompanha a tarefa até ela terminar e devolve a última resposta do status."""
+    started = time.monotonic()
+    accepted = post(helpdesk, "/reports/topics", request)
+    assert accepted.status_code == 202, accepted.text
+    assert accepted.elapsed.total_seconds() <= 1
+    assert int(accepted.headers["retry-after"]) > 0
+    location = accepted.headers["location"]
+    while time.monotonic() - started <= 60:
+        status = helpdesk.get(location)
+        if status.status_code == 303 or json_body(status, 200)["state"] == "failed":
+            return status
+        body = status.json()
+        if body["state"] == "running":
+            assert re.fullmatch(r"\d+/\d+", body.pop("progress"))
+        assert body in ({"state": "pending"}, {"state": "running"})
+        time.sleep(0.5)
+    pytest.fail("a tarefa não terminou em 60 s")
 
+
+def result_path(status_path):
+    return status_path.replace("/status/", "/")
+
+
+def check(helpdesk, path, case):
+    """O corpo esperado é o mesmo da v1; só muda como ele chega nas features em streaming e assíncronas."""
+    if case["status"] != 200:
+        assert json_body(post(helpdesk, path, case["request"]), case["status"]) == case["response"]
+    elif path == "/tickets/reply-suggestion":
+        with helpdesk.stream("POST", path, json=case["request"]) as response:
+            text, event, data = read_events(response)
+        assert event == "end"
+        assert list(data) == ["ticket_id"]
+        assert {**data, "suggestion": text} == case["response"]
+    elif path == "/reports/topics":
+        finished = follow_report(helpdesk, case["request"])
+        assert finished.status_code == 303, finished.text
+        assert json_body(helpdesk.get(finished.headers["location"]), 200) == case["response"]
+    else:
+        assert json_body(post(helpdesk, path, case["request"]), 200) == case["response"]
+
+
+@pytest.fixture(scope="session")
+def checks(request, helpdesk):
+    """Dispara de uma vez os casos selecionados: quase todo o tempo deles é latência do provider."""
+    names = [item.callspec.params["name"] for item in request.session.items if "checks" in item.fixturenames]
+    with ThreadPoolExecutor(len(names)) as pool:
+        yield {name: pool.submit(check, helpdesk, *CASES[name]) for name in names}
+
+
+@pytest.fixture
+def fail_providers():
+    """O modo é global no provider: os testes que o usam ficam no fim do arquivo, depois dos casos simultâneos."""
+    def fail(mode):
+        for provider in ("openai", "anthropic"):
+            httpx.post(f"{PROVIDER_URL}/admin/failures", json={"provider": provider, "mode": mode}).raise_for_status()
+
+    yield fail
+    reset_providers()
+
+
+@pytest.mark.parametrize("name", CASES)
+def test_response_is_unchanged(checks, name):
+    checks[name].result()
+
+
+def test_streaming_suggestion_does_not_hold_a_fast_request(helpdesk):
+    path, case = CASES[SUGGESTION_CASE]
+    started = time.monotonic()
+    with helpdesk.stream("POST", path, json=case["request"]) as response:
+        assert next(response.iter_lines()).startswith('data: {"chunk": ')
+        assert time.monotonic() - started <= 1.5
+
+        started = time.monotonic()
         check(helpdesk, *CASES["classification: entrega com prioridade média"])
-        suggestion_finished_first = pending.done()
-        pending.result()
-    assert not suggestion_finished_first, "a classificação esperou a sugestão terminar"
+        assert time.monotonic() - started <= 3
 
 
-@pytest.mark.parametrize("name", [name for name in CASES if name != CONCURRENT_CASE])
-def test_response_is_unchanged(helpdesk, name):
-    check(helpdesk, *CASES[name])
+@pytest.mark.parametrize("path", ["/reports/topics/status/desconhecido", "/reports/topics/desconhecido"])
+def test_unknown_report_is_not_found(helpdesk, path):
+    assert "detail" in json_body(helpdesk.get(path), 404)
+
+
+def test_report_is_not_found_until_it_is_ready(helpdesk):
+    accepted = post(helpdesk, "/reports/topics", CASES[REPORT_CASE][1]["request"])
+    assert "detail" in json_body(helpdesk.get(result_path(accepted.headers["location"])), 404)
+
+
+def test_failure_after_the_first_text_becomes_an_event(helpdesk, fail_providers):
+    fail_providers("midstream_error")
+    path, case = CASES[SUGGESTION_CASE]
+    with helpdesk.stream("POST", path, json=case["request"]) as response:
+        text, event, data = read_events(response)
+    assert event == "error"
+    assert data == {"ticket_id": case["request"]["ticket_id"], "message": "A geração foi interrompida"}
+    assert text and case["response"]["suggestion"].startswith(text)
+
+
+def test_suggestion_without_any_provider_fails_before_streaming(helpdesk, fail_providers):
+    fail_providers("error_500")
+    path, case = CASES[SUGGESTION_CASE]
+    assert "detail" in json_body(post(helpdesk, path, case["request"]), 503)
+
+
+def test_report_without_any_provider_reaches_failed(helpdesk, fail_providers):
+    fail_providers("error_500")
+    finished = follow_report(helpdesk, CASES[REPORT_CASE][1]["request"])
+    status = json_body(finished, 200)
+    assert status["state"] == "failed"
+    assert status["reason"]
+    assert "detail" in json_body(helpdesk.get(result_path(finished.url.path)), 404)
