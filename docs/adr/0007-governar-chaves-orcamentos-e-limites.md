@@ -33,7 +33,7 @@ As chaves dos providers e a chave mestra ficam no serviço `gateway`. A mestra �
 ## Consequências
 
 - O gateway recusa antes de chamar o provider: a chamada recusada não custa nada e não aparece em `/admin/calls`.
-- O primeiro pedido com `demo-budget` passa e o segundo é recusado, porque a recusa compara o gasto já feito com o teto. A primeira chamada custa US$ 0,000145.
+- O primeiro pedido com `demo-budget` passa e o segundo é recusado, porque a recusa compara o gasto já feito com o teto. A primeira chamada custa cerca de US$ 0,00015.
 - As duas recusas usam `429`. A de orçamento traz `type: budget_exceeded`; a de limite, a mensagem `Rate limit exceeded`. A aplicação converte as duas em `503`.
 - Reiniciar o gateway zera o contador por minuto e o gasto da `demo-budget`, o que torna o roteiro repetível. O gasto da chave `app` é preservado.
 - O gateway só conhece o custo das chamadas que terminam nele. Uma chamada abandonada por prazo pode ser concluída e cobrada pelo provider sem entrar no orçamento.

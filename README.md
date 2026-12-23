@@ -271,7 +271,7 @@ git diff --exit-code metrics/results/v1-coupled.csv && echo "CSV idêntico"
 git worktree remove ../v1
 ```
 
-O CSV e o gráfico vão para `metrics/results/`. O [README da métrica](metrics/README.md) explica como o script lê a régua.
+O CSV e o gráfico vão para `metrics/results/`. O [README da métrica](metrics/README.md) explica como o script lê a régua. Os testes do script estão em `metrics/test_coupling.py`, com exemplos em `metrics/fixtures/`.
 
 ## Métrica
 
@@ -384,7 +384,7 @@ curl -s -X POST localhost:8090/admin/reset
 
 `observar` pede as quatro features e espera o relatório terminar. `tentativas` conta as chamadas que chegaram ao provider, por modelo, tarefa e status. O relatório do mês tem 34 lotes, e cada um é uma chamada.
 
-Para os outros cenários, troque as linhas `falhar`:
+Para os outros cenários, espere cerca de 5 s e troque as linhas `falhar`. A espera existe porque, quando o relatório termina em `failed`, o gateway ainda conclui algumas chamadas, que apareceriam no registro do cenário seguinte.
 
 | Cenário | Comandos |
 |---|---|
@@ -530,7 +530,13 @@ curl -s "localhost:8090/admin/calls?last=1"
 docker inspect -f '{{.State.StartedAt}}' "$(docker compose ps -q app)"
 ```
 
-O registro passa de `gpt-fake-large` para `claude-fake-large`. Para desfazer, volte as duas linhas ao que eram e reinicie o gateway de novo.
+O registro passa de `gpt-fake-large` para `claude-fake-large`. Para desfazer:
+
+```sh
+git checkout -- gateway/config.yaml
+docker compose restart gateway
+docker compose up -d --wait gateway
+```
 
 ## Roteiro de governança
 
