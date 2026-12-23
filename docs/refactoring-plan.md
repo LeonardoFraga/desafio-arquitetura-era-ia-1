@@ -258,7 +258,7 @@ A demora extra é a espera entre tentativas, que o gateway também faz depois da
 ### Hipóteses
 
 1. **A métrica quase não mostra ganho no piloto: confirmada.** `config` segue em 1,00, `llm` caiu só 0,05 e `classification` piorou.
-2. **Uma única operação na porta atende às quatro features na v2: indício favorável, ainda sem prova.** As quatro capacidades responderam ao mesmo formato de chamada, mas F2, F3 e F4 ainda não usam a porta. O streaming, depois da tag, vai exigir uma segunda operação.
+2. **Uma única operação na porta atende às quatro features na v2: indício favorável, ainda sem prova.** As quatro capacidades responderam ao mesmo formato de chamada, mas F2, F3 e F4 ainda não usam a porta. O streaming, depois da tag, vai exigir uma segunda operação. **Confirmada em 22/12/2026, no passo 3:** as quatro features usam a mesma operação, só com capacidade e mensagem, e a suíte passa inteira.
 3. **O gateway esconde a diferença entre os formatos: confirmada no sucesso e no streaming, parcial no erro.** O texto e o status do erro variam (`500`, `408` ou `429`). Essa diferença deve ficar contida em `gateway`.
 
 ### Achados da revisão independente
@@ -300,6 +300,10 @@ O que esse prazo **não** resolve:
 - O prazo vale por chamada. O relatório do mês continua em `504`, e a aplicação segue processando os lotes depois dele.
 - O provider pode concluir e cobrar uma chamada que o gateway abandonou. Isso foi visto no modo `slow`.
 
+**Atualização de 22/12/2026, no passo 2 (commit `4335bf8`).** O prazo de 20 s foi executado e aceito. A F2 respondeu em 16,0 s e a suíte, que compara o texto, passou. Com o provider em `timeout`, houve uma única chamada, `500` em 20,3 s e nenhuma chamada nova 30 s depois.
+
+**Limite conhecido.** O LiteLLM escolhe o número de repetições pelo primeiro erro. Se vier um `500` e depois um `timeout`, ele repete o `timeout`: as chamadas começaram em 0, 0,9 e 22,1 s, e a terceira ficou aberta depois dos 25 s da aplicação. O cálculo de 22,5 s acima, portanto, só vale quando é a terceira tentativa que trava. No pior caso há uma chamada extra de até 20 s. Não se achou opção de configuração que evite isso, e o limite foi aceito.
+
 ### Revisão 3: o que a métrica julga em cada passo
 
 | Momento | A métrica consegue julgar | Não consegue julgar |
@@ -315,6 +319,7 @@ A subida do D de uma feature migrada para 0,33 é esperada e não rejeita a entr
 - **Mudou a configuração do gateway:** executar `docker compose restart gateway` e esperar ficar saudável (cerca de 11 s no piloto) antes da suíte. Sem isso, os testes podem passar contra a configuração antiga.
 - **Mudou a criação de chaves ou o compose:** subir com volume vazio, com volume existente e com a chave da aplicação trocada. Nos três casos a F1 precisa responder `200`.
 - **Script de chaves com falha:** o `gateway` não pode ficar saudável.
+- **Atualização de 23/12/2026:** a subida com a chave da aplicação trocada saiu do aceite (entrega 7).
 - **Todo passo:** com `error_500`, contar três chamadas da feature migrada em `/admin/calls`. Com o `gateway` parado, ela falha e o registro não cresce.
 
 A ordem da escala não muda. As correções vêm antes do passo 1.
@@ -340,3 +345,120 @@ O agente usado é o Claude Code, com dois papéis: um agente implementa, e outro
 **Resultado.** Código aceito, com cinco achados não bloqueantes (seção 8). Testes e métrica não apontaram nenhum deles: vieram da revisão.
 
 **Decisão.** Ajustar e seguir. Três achados são corrigidos antes do passo 1, um virou a revisão 1 e outro fica registrado como limite conhecido.
+
+### Como as entregas seguintes foram aceitas
+
+As entregas 2 a 6 são de 22/12/2026. Quem conduziu foi outra instância do Claude Code, orientada pelo responsável do projeto. Nos passos 1 a 4, ela executou o aceite de novo antes de cada commit, e o relato do agente não contou como prova. A entrega 2 é a exceção, descrita abaixo.
+
+### Entrega 2: correções do gateway (commit `fcbadab`)
+
+**Pedido.** Corrigir os três achados da revisão do piloto marcados para antes da escala (seção 8).
+
+**Verificações.** Quem conduziu leu o diff, mas não executou as verificações de novo antes do commit. Os resultados abaixo são relato do agente:
+
+| Verificação | Resultado relatado |
+|---|---|
+| Subida do zero | Saudável em 23 s |
+| Chave da aplicação trocada no `.env` | A nova responde `200`; a antiga, `401` |
+| Falha forçada no script de chaves | A subida termina com erro em 9 s, com o motivo no log |
+| Suíte de caracterização | 42 de 42 |
+
+O agente repetiu a subida do zero e a troca de chave no passo 4. Quem conduziu repetiu só a subida do zero, também no passo 4.
+
+**Resultado.** O `gateway` só fica saudável depois de aplicar as chaves, e trocar a chave não impede mais a subida. O terceiro achado foi resolvido com instrução no README: o `up` continua sem reiniciar o `gateway` quando só a configuração muda.
+
+**Decisão.** Aceita pela leitura do diff, com aceite mais fraco que o da seção 7.
+
+### Entrega 3: passo 1, `extraction` (commit `737d0d3`)
+
+**Pedido.** Migrar a F4 para a porta `LanguageModel` e retirar de `llm` a função da OpenAI.
+
+**Verificações.**
+
+| Verificação | Resultado |
+|---|---|
+| Suíte de caracterização | 42 de 42 |
+| Métrica | Igual à projeção: `config` com Ca 4; `llm` com Ca 2 e D 0,67 |
+| F4 em modo normal | `200` em 1,13 s, uma chamada |
+| `error_500` | `500` em 4,6 s, três chamadas |
+| `gateway` parado | `500`, nenhuma chamada ao provider |
+
+**Resultado.** O padrão do piloto se repetiu sem mudança na porta.
+
+**Decisão.** Aceita.
+
+### Entrega 4: passo 2, `suggestion` e prazo de 20 s (commit `4335bf8`)
+
+**Pedido.** Migrar a F2 e aplicar a revisão 1: prazo de 20 s por tentativa, sem repetir `timeout`.
+
+**Verificações.**
+
+| Verificação | Resultado |
+|---|---|
+| Suíte de caracterização | 42 de 42 |
+| Métrica | Igual à projeção: `config` com Ca 3; `llm` com Ca 1 e D 0,50 |
+| F2 em modo normal | `200` em 16,0 s, uma chamada |
+| `error_500` | `500` em 4,6 s, três chamadas |
+| Anthropic em `timeout` | `500` em 20,3 s, uma chamada, nenhuma nova 30 s depois |
+| `gateway` parado | `500`, nenhuma chamada ao provider |
+
+**Resultado.** `llm` saiu da zona de dor só por perder dependentes, como a revisão 3 previa; isso não conta como progresso. O agente achou um caso que o prazo não cobre: `500` seguido de `timeout` (revisão 1).
+
+**Decisão.** Aceita, com esse caso registrado como limite conhecido.
+
+### Entrega 5: passo 3, `tickets` e `report` (commit `04cff47`)
+
+**Pedido.** Criar a porta `TicketSource`, migrar a F3 para as duas portas e apagar `llm` e `config`.
+
+**Verificações.**
+
+| Verificação | Resultado |
+|---|---|
+| Suíte de caracterização | 42 de 42 |
+| Métrica | Igual à projeção da seção 2; `llm` e `config` não existem mais |
+| Um lote | 9,9 s |
+| Dois lotes | 17,9 s, duas chamadas |
+| `error_500` | `500` em 4,7 s, três chamadas |
+| `gateway` parado | `500`, nenhuma chamada ao provider |
+
+**Resultado.** As quatro features dependem só de `ports` e `schemas`, o que confirma a hipótese 2. Só `schemas`, a exceção prevista, está na zona de dor.
+
+**Decisão.** Aceita.
+
+### Entrega 6: passo 4, limpeza (commit `d1c4077`)
+
+**Pedido.** Retirar da aplicação as chaves dos providers e a dependência `anthropic`, e conferir o critério de pronto.
+
+**Verificações.**
+
+| Verificação | Resultado |
+|---|---|
+| Subida do zero | Sucesso |
+| Suíte de caracterização | 42 de 42 |
+| Métrica | Inalterada em relação ao passo 3 |
+| Modelos físicos e chaves em `app/` | Buscas da seção 4 vazias |
+| Ambiente do `app` | Só endereço e chave do gateway e caminho dos tickets |
+
+**Resultado.** O agente apontou, sem mexer, que o `app` ainda dependia do `provider-fake` na ordem de subida. Quem conduziu moveu a dependência para o `gateway` e repetiu o aceite do zero. O pacote `openai` continua na aplicação, como cliente do gateway.
+
+**Decisão.** Aceita.
+
+### Entrega 7: revisão do conjunto e ajustes finais (23/12/2026)
+
+**Pedido.** Revisar tudo o que mudou desde a `v1-coupled`, num clone limpo, por um agente sem acesso ao raciocínio de quem implementou. Corrigir o que valesse corrigir antes da tag.
+
+**Verificações do revisor.** Suíte 42 de 42 no clone. A v1 e a v2 lado a lado deram respostas idênticas em 36 entradas incomuns e em três relatórios de um dia. Foram feitas 120 requisições simultâneas, todas com `200`.
+
+**Resultado.** Nada bloqueou a tag. Os achados e o destino de cada um:
+
+| Achado | Destino |
+|---|---|
+| Quem vem da `v1-coupled` com o `.env` antigo não consegue subir a versão atual | README manda recomeçar do zero ao trocar de tag |
+| Erro logo no início do script de chaves prende a subida por 3 min | `init: true` no `gateway` |
+| Chave fora do formato é recusada sem explicação no log | Formato documentado no `.env.example` |
+| Ao trocar a chave da aplicação, a antiga é apagada antes de a nova ser aceita | Troca de chave retirada (abaixo) |
+| Texto vazio do modelo na F2: `200` na v1, erro na v2 | Aceito: só apareceu com um provider substituto; o `provider-fake` não gera esse caso |
+
+**Correção rejeitada.** A primeira correção da troca de chave cresceu, e a revisão seguinte achou nela um caso novo de chave que nunca era revogada. O requisito é criar as chaves sem passo manual, não trocá-las com o banco em uso. O script voltou à versão do piloto, que só cria ou atualiza. Para usar outra chave, recomeça-se com `docker compose down -v`.
+
+**Decisão.** Aceita. Quem conduziu repetiu a subida do zero, a subida repetida, o reinício do `gateway`, a passagem da `v1-coupled` para a versão atual num clone, a suíte e a métrica.
