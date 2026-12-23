@@ -207,7 +207,7 @@ Com a aplicação no ar e o provider simulado em modo normal (`curl -s -X POST l
 ./tests/characterization/run.sh
 ```
 
-A suíte testa o container que está no ar, não os arquivos de `app/`. Depois de mudar `app/` ou trocar de tag, rode `docker compose up -d --build --wait` antes dela.
+A suíte testa o container que está no ar, não os arquivos de `app/`. Depois de mudar `app/`, rode `docker compose up -d --build --wait` antes dela. Depois de trocar de tag, comece do zero: `docker compose down -v`, `cp .env.example .env` e o mesmo `up`, porque as variáveis mudam entre versões e o banco do gateway guarda a senha e as chaves da subida anterior.
 
 A suíte roda num container próprio, sem exigir Python na máquina, e leva pouco menos de dois minutos, quase todo de latência do provider. Ela chama as quatro features pela borda e compara o status e o corpo de cada resposta com o que a aplicação recebida respondeu, gravado em `tests/characterization/cases/`. Nos erros de validação, compara o tipo, o campo, o valor recusado e, em texto curto demais, o tamanho mínimo; da mensagem, exige apenas que exista, porque o texto muda entre versões do pydantic.
 

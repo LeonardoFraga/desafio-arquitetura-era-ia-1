@@ -20,21 +20,12 @@ def wait_for_gateway():
         time.sleep(1)
 
 
-def save_key(key, key_alias, **settings):
+def save_key(key, **settings):
     found = admin.get("/key/info", params={"key": key})
-    if found.status_code == 404:
-        action = "generate"
-        delete_key(key_alias)
-    else:
+    if found.status_code != 404:
         found.raise_for_status()
-        action = "update"
-    admin.post(f"/key/{action}", json={"key": key, "key_alias": key_alias, **settings}).raise_for_status()
-
-
-def delete_key(key_alias):
-    listed = admin.get("/key/list", params={"key_alias": key_alias}).raise_for_status()
-    if tokens := listed.json()["keys"]:
-        admin.post("/key/delete", json={"keys": tokens}).raise_for_status()
+    action = "update" if found.is_success else "generate"
+    admin.post(f"/key/{action}", json={"key": key, **settings}).raise_for_status()
 
 
 wait_for_gateway()

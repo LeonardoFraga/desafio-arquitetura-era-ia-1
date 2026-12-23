@@ -32,6 +32,7 @@ services:
 
   gateway:
     image: ghcr.io/berriai/litellm:v1.102.1
+    init: true
     entrypoint: ["sh", "/gateway/entrypoint.sh"]
     environment:
       LITELLM_MASTER_KEY: ${GATEWAY_MASTER_KEY}
