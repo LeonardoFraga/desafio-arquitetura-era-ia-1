@@ -8,13 +8,13 @@ Quando um provider cai, as quatro features continuam respondendo com o mesmo con
 
 ```mermaid
 flowchart LR
-    cliente["Cliente"] -->|"localhost:8000"| edge["edge<br/>nginx, corta após 30 s sem bytes"]
+    cliente["Cliente"] -->|"localhost:8000"| edge["edge<br/>nginx, corta<br/>após 30 s<br/>sem bytes"]
     edge --> app["app<br/>FastAPI"]
-    tickets[("data/tickets.jsonl")] --> app
+    tickets[("data/<br/>tickets.jsonl")] --> app
     app -->|"capacidade lógica<br/>e chave do gateway"| gateway["gateway<br/>LiteLLM Proxy"]
     gateway -->|"chaves e gasto"| db[("gateway-db<br/>Postgres")]
-    gateway -->|"modelo físico<br/>e chave do provider"| fake["provider-fake<br/>OpenAI e Anthropic simuladas"]
-    operador["Quem opera ou avalia"] -->|"localhost:8090/admin"| fake
+    gateway -->|"modelo físico<br/>e chave do provider"| fake["provider-fake<br/>OpenAI e<br/>Anthropic<br/>simuladas"]
+    operador["Quem opera<br/>ou avalia"] -->|"localhost:8090/admin"| fake
 ```
 
 São os cinco serviços do `compose.yaml`. Só `edge` e `provider-fake` publicam porta no host. O `gateway-db` existe porque as chaves com orçamento do LiteLLM exigem um banco ([ADR 0003](docs/adr/0003-usar-postgres-para-as-chaves-do-gateway.md)).
